@@ -1,6 +1,6 @@
 import type { AdminSettings, PatientInquiryRecord } from './inquiry';
 
-export const CUSTOM_DOMAIN = 'medbridgeindia.com';
+export const CUSTOM_DOMAIN = 'medbridgeindia.online';
 export const CANONICAL_URL = `https://${CUSTOM_DOMAIN}/`;
 
 export const GITHUB_PAGES_A_RECORDS = [

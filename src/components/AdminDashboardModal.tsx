@@ -977,7 +977,7 @@ export function AdminDashboardModal({
                     </h3>
                     <ul className="mt-3 grid grid-cols-1 gap-2.5 text-xs text-slate-700 sm:grid-cols-2">
                       {[
-                        'Canonical URL set to https://medbridgeindia.com/',
+                        'Canonical URL set to https://medbridgeindia.online/',
                         'Open Graph, WhatsApp & Twitter share cards configured',
                         'Teal medical cross SVG favicon embedded (no 404)',
                         'Relative asset paths enabled for GitHub Pages HTTPS',

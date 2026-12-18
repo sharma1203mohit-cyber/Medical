@@ -63,6 +63,6 @@ test('trackWhatsAppContact fires Meta Contact and GA4 contact events and exposes
   assert.deepEqual(res, { metaFired: true, gaFired: true });
   assert.equal(calls[0].args[1], 'Contact');
   assert.equal(calls[1].args[1], 'contact');
-  assert.equal(CUSTOM_DOMAIN, 'medbridgeindia.com');
+  assert.equal(CUSTOM_DOMAIN, 'medbridgeindia.online');
   assert.equal(GITHUB_PAGES_A_RECORDS.length, 4);
 });
