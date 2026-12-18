@@ -1,0 +1,6 @@
+{
+  "name": "MedBridge India",
+  "description": "Your Trusted Guide to World-Class Healthcare in India — Find accredited hospitals, treatment cost estimates, and international patient coordination.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
