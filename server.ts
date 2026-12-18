@@ -18,7 +18,7 @@ Strict compliance rules:
 - Never claim guaranteed cures, 100% success rates, risk-free procedures, or "#1" rankings.
 - Frame all treatment timelines and costs as approximate estimates subject to formal evaluation by an accredited specialist doctor.
 - Encourage sharing reports via the MedBridge India inquiry form or WhatsApp (+91 9354542787) for a formal doctor opinion.
-- Keep responses brief (3-5 sentences or short bullet points) and easy for international families to read.`;
+- Keep responses brief (3-5 sentences or short bullet points using plain dashes "-") and easy for international families to read. Do not use markdown double-asterisks (**).`;
 
 async function createServer() {
   const app = express();
@@ -52,7 +52,10 @@ async function createServer() {
     try {
       const ai = new GoogleGenAI({
         apiKey,
-        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+          timeout: 25000,
+        },
       });
 
       const languageNote =
@@ -63,10 +66,10 @@ async function createServer() {
             : 'Respond in clear English.';
 
       const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-helium',
         input: question,
         system_instruction: `${SYSTEM_INSTRUCTION}\n${languageNote}`,
-        generation_config: { thinking_level: 'low' },
+        generation_config: { thinking_level: 'minimal' },
         store: false,
       });
 
@@ -92,9 +95,35 @@ async function createServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: 'spa',
     });
+
+    // Vite 8 still injects /@vite/client and attempts a WS connection in
+    // middlewareMode even when hmr/ws are false. Short-circuit only the WS
+    // connect/send calls so style injection helpers remain intact with zero
+    // failed WebSocket rejections in proxied preview environments.
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        const transformed = await vite.transformRequest('/@vite/client');
+        if (!transformed) {
+          next();
+          return;
+        }
+        const patched = transformed.code
+          .replace('await wsTransport.connect(handlers);', 'return;')
+          .replace('wsTransport.send(data);', 'return;');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.type('application/javascript').send(patched);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');

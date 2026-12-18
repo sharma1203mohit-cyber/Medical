@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Building2, Info, Stethoscope } from 'lucide-react';
+import cardiacCareImg from '../assets/images/cardiac_care_team_1797522284780.jpg';
+import surgicalSuiteImg from '../assets/images/surgical_precision_suite_1797522286786.jpg';
+import recoveryRoomImg from '../assets/images/recovery_care_concierge_1797522288096.jpg';
 import { MEDICAL_HUBS, TREATMENTS, type MedicalHub, type TreatmentOption } from '../data/treatments';
 import type { TranslationBundle } from '../data/translations';
 import { filterTreatments } from '../utils/inquiry';
@@ -11,19 +14,19 @@ interface TreatmentFinderProps {
 
 const CLINICAL_HIGHLIGHTS = [
   {
-    src: '/src/assets/images/cardiac_care_team_1797522284780.jpg',
+    src: cardiacCareImg,
     alt: 'Senior Indian specialist discussing digital scans with international patients',
     title: 'Direct Senior Specialist Review',
     caption: 'Apollo · Medanta · Fortis · Max · Manipal',
   },
   {
-    src: '/src/assets/images/surgical_precision_suite_1797522286786.jpg',
+    src: surgicalSuiteImg,
     alt: 'Modern JCI-accredited robotic and cardiac surgical operating suite in India',
     title: 'Robotic & Minimally Invasive Suites',
     caption: 'JCI & NABH Accredited Clinical Infrastructure',
   },
   {
-    src: '/src/assets/images/recovery_care_concierge_1797522288096.jpg',
+    src: recoveryRoomImg,
     alt: 'Bright private international patient recovery room in India',
     title: 'Hospitality-Grade Recovery',
     caption: 'Private Suites · Translator & Companion Support',

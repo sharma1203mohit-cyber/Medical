@@ -1,5 +1,6 @@
 import { ArrowRight, Building2, MessageCircle, Phone } from 'lucide-react';
 import { useState } from 'react';
+import heroHospitalImg from '../assets/images/hero_hospital_architecture_1797522287255.jpg';
 import { BRAND_CONTACT } from '../data/treatments';
 import type { LanguageCode, TranslationBundle } from '../data/translations';
 
@@ -115,7 +116,7 @@ export function HeroSection({ t, tagline, language, onLanguageChange }: HeroSect
             <div className="relative h-full min-h-[280px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
               {!imageError ? (
                 <img
-                  src="/src/assets/images/hero_hospital_architecture_1797522287255.jpg"
+                  src={heroHospitalImg}
                   alt="Modern accredited multi-specialty hospital atrium in India welcoming international patients"
                   referrerPolicy="no-referrer"
                   onError={() => setImageError(true)}

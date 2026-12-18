@@ -28,6 +28,12 @@ import {
   type PatientInquiryRecord,
   type UtmAttribution,
 } from './utils/inquiry';
+import {
+  isValidGaId,
+  isValidMetaPixelId,
+  trackLeadConversion,
+  trackWhatsAppContact,
+} from './utils/tracking';
 
 export default function App() {
   const [language, setLanguage] = useState<LanguageCode>('en');
@@ -54,7 +60,7 @@ export default function App() {
 
   useEffect(() => {
     const gaId = adminSettings.gaMeasurementId.trim();
-    if (!/^G-[A-Z0-9]+$/i.test(gaId)) return;
+    if (!isValidGaId(gaId)) return;
     if (document.getElementById('medbridge-ga4-script')) return;
 
     const script = document.createElement('script');
@@ -78,7 +84,7 @@ export default function App() {
 
   useEffect(() => {
     const pixelId = adminSettings.metaPixelId.trim();
-    if (!/^\d{8,20}$/.test(pixelId)) return;
+    if (!isValidMetaPixelId(pixelId)) return;
     if (document.getElementById('medbridge-meta-pixel')) return;
 
     const script = document.createElement('script');
@@ -103,6 +109,20 @@ export default function App() {
     w.fbq('init', pixelId);
     w.fbq('track', 'PageView');
   }, [adminSettings.metaPixelId]);
+
+  // Fire Contact conversion event on any WhatsApp button/link click across the site
+  useEffect(() => {
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest('a[href*="wa.me"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const label =
+        anchor.getAttribute('aria-label') || anchor.textContent?.trim() || 'WhatsApp Link';
+      trackWhatsAppContact(label, adminSettings);
+    };
+    document.addEventListener('click', handleDocumentClick);
+    return () => document.removeEventListener('click', handleDocumentClick);
+  }, [adminSettings]);
 
   const handleSelectTreatment = (treatmentName: string, preferredHub?: MedicalHub) => {
     setPreselectedCondition(treatmentName);
@@ -133,6 +153,7 @@ export default function App() {
     const nextList = [record, ...inquiries];
     setInquiries(nextList);
     saveStoredInquiries(nextList);
+    trackLeadConversion(record, adminSettings);
 
     if (adminSettings.webhookUrl.trim()) {
       setWebhookStatus('syncing');

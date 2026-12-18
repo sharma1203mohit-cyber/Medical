@@ -17,6 +17,40 @@ interface AiGuideWidgetProps {
   language: LanguageCode;
 }
 
+function renderMessageText(text: string) {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, lineIdx) => {
+        const trimmed = line.trim();
+        if (!trimmed) return null;
+        const isBullet = /^[-*•]\s+/.test(trimmed);
+        const content = isBullet ? trimmed.replace(/^[-*•]\s+/, '') : trimmed;
+        const parts = content.split(/(\*\*[^*]+\*\*)/g);
+        const nodes = parts.map((part, partIdx) =>
+          part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+            <strong key={partIdx} className="font-semibold text-slate-900">
+              {part.slice(2, -2)}
+            </strong>
+          ) : (
+            <span key={partIdx}>{part}</span>
+          )
+        );
+        return isBullet ? (
+          <p key={lineIdx} className="flex gap-2">
+            <span className="mt-0.5 text-[#0F766E]" aria-hidden="true">
+              •
+            </span>
+            <span className="flex-1">{nodes}</span>
+          </p>
+        ) : (
+          <p key={lineIdx}>{nodes}</p>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AiGuideWidget({ isOpen, onClose, language }: AiGuideWidgetProps) {
   const [messages, setMessages] = useState<AiGuideMessage[]>([
     {
@@ -186,7 +220,11 @@ export function AiGuideWidget({ isOpen, onClose, language }: AiGuideWidgetProps)
                   : 'border border-slate-200 bg-[#F8FAFC] text-slate-800'
               }`}
             >
-              <p className="whitespace-pre-line">{msg.text}</p>
+              {msg.role === 'assistant' ? (
+                renderMessageText(msg.text)
+              ) : (
+                <p className="whitespace-pre-line">{msg.text}</p>
+              )}
               {msg.role === 'assistant' && msg.source === 'faq' && msg.id !== 'welcome' && (
                 <p className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-slate-500">
                   <Sparkles className="h-3 w-3 text-[#0F766E]" aria-hidden="true" />
